@@ -1,0 +1,14 @@
+import mongoose from "mongoose";
+const {Schema,model}=mongoose;
+const userSchema=new Schema({name:{type:String,required:true},email:{type:String,unique:true,required:true,lowercase:true},password:{type:String,required:true},role:{type:String,enum:["admin","inventory_manager","analyst"],default:"analyst"}},{timestamps:true});
+const productSchema=new Schema({name:{type:String,required:true},sku:{type:String,unique:true,required:true},category:{type:String,required:true},price:{type:Number,min:0,required:true},size:String,color:String,description:String,stock:{type:Number,min:0,default:0},reorderLevel:{type:Number,min:0,default:10}},{timestamps:true});
+const movementSchema=new Schema({product:{type:Schema.Types.ObjectId,ref:"Product",required:true},sku:String,change:Number,reason:String,performedBy:String},{timestamps:true});
+const saleSchema=new Schema({orderId:{type:String,unique:true},product:{type:Schema.Types.ObjectId,ref:"Product"},sku:String,productName:String,quantity:Number,unitPrice:Number,total:Number,status:{type:String,default:"completed"},soldAt:{type:Date,default:Date.now}},{timestamps:true});
+const logSchema=new Schema({actor:String,action:String,details:Schema.Types.Mixed,source:{type:String,default:"dashboard"}},{timestamps:true});
+const agentSchema=new Schema({name:String,apiKey:{type:String,unique:true},permissions:[String],active:{type:Boolean,default:true}},{timestamps:true});
+export const User=model("User",userSchema);
+export const Product=model("Product",productSchema);
+export const StockMovement=model("StockMovement",movementSchema);
+export const Sale=model("Sale",saleSchema);
+export const ActivityLog=model("ActivityLog",logSchema);
+export const Agent=model("Agent",agentSchema);

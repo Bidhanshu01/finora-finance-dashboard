@@ -1,0 +1,4 @@
+name,sku,category,price,stock,size,color,reorderLevel
+Velocity Running Shoes,UC-RUN-001,Footwear,4499,32,M,Black,10
+Core Training Tee,UC-TEE-002,Apparel,899,7,L,Navy,10
+Urban Duffel Bag,UC-BAG-006,Accessories,1899,5,One Size,Olive,10

@@ -1,0 +1,11 @@
+import {Router} from "express";
+import {Product,Sale} from "../models/index.js";
+import {agentAuth,agentAllow} from "../middleware/auth.js";
+const r=Router();r.use(agentAuth);
+r.get("/products",agentAllow("products:read"),async(req,res,next)=>{try{res.json({data:await Product.find()})}catch(e){next(e)}});
+r.get("/products/:id",agentAllow("products:read"),async(req,res,next)=>{try{const p=await Product.findById(req.params.id);if(!p)return res.status(404).json({message:"Not found"});res.json({data:p})}catch(e){next(e)}});
+r.get("/inventory",agentAllow("inventory:read"),async(req,res,next)=>{try{res.json({data:await Product.find().select("name sku stock reorderLevel")})}catch(e){next(e)}});
+r.get("/sales",agentAllow("sales:read"),async(req,res,next)=>{try{res.json({data:await Sale.find().limit(200)})}catch(e){next(e)}});
+r.post("/products",agentAllow("products:write"),async(req,res,next)=>{try{const p=await Product.create(req.body);res.status(201).json({data:p})}catch(e){next(e)}});
+r.patch("/inventory/:id",agentAllow("inventory:write"),async(req,res,next)=>{try{const p=await Product.findByIdAndUpdate(req.params.id,{stock:req.body.quantity},{new:true,runValidators:true});if(!p)return res.status(404).json({message:"Not found"});res.json({data:p})}catch(e){next(e)}});
+export default r;

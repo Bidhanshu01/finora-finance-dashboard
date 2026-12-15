@@ -1,0 +1,11 @@
+import {Router} from "express";
+import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
+import {User,ActivityLog} from "../models/index.js";
+import {protect} from "../middleware/auth.js";
+const r=Router();
+r.post("/login",async(req,res,next)=>{try{const {email,password}=req.body;const user=await User.findOne({email});if(!user||!await bcrypt.compare(password,user.password))return res.status(401).json({message:"Invalid email or password"});const token=jwt.sign({id:user._id,name:user.name,email:user.email,role:user.role},process.env.JWT_SECRET||"dev-secret-change-me",{expiresIn:"8h"});res.json({token,user:{name:user.name,email:user.email,role:user.role}})}catch(e){next(e)}});
+r.get("/me",protect,async(req,res)=>res.json({user:req.user}));
+r.get("/users",protect,async(req,res,next)=>{try{if(req.user.role!=="admin")return res.status(403).json({message:"Admin only"});res.json(await User.find().select("-password"))}catch(e){next(e)}});
+r.post("/users",protect,async(req,res,next)=>{try{if(req.user.role!=="admin")return res.status(403).json({message:"Admin only"});const {name,email,password,role}=req.body;const user=await User.create({name,email,password:await bcrypt.hash(password,12),role});res.status(201).json({id:user._id,name,email,role})}catch(e){next(e)}});
+export default r;
